@@ -15,7 +15,7 @@ import (
 	"github.com/Wb2d1234/uptimewatch/backend/internal/transport/http/middleware"
 )
 
-func NewRouter(cfg *config.Config, pool *pgxpool.Pool, auth *service.AuthService) *gin.Engine {
+func NewRouter(cfg *config.Config, pool *pgxpool.Pool, auth *service.AuthService, monitors *service.MonitorService) *gin.Engine {
 	r := gin.New()
 	r.Use(gin.Logger(), gin.Recovery())
 	r.Use(cors.New(cors.Config{
@@ -36,6 +36,7 @@ func NewRouter(cfg *config.Config, pool *pgxpool.Pool, auth *service.AuthService
 	})
 
 	authH := handlers.NewAuthHandler(auth)
+	monitorH := handlers.NewMonitorHandler(monitors)
 
 	api := r.Group("/api")
 	{
@@ -45,6 +46,12 @@ func NewRouter(cfg *config.Config, pool *pgxpool.Pool, auth *service.AuthService
 
 		protected := api.Group("", middleware.JWT(auth))
 		protected.GET("/auth/me", authH.Me)
+
+		protected.GET("/monitors", monitorH.List)
+		protected.POST("/monitors", monitorH.Create)
+		protected.GET("/monitors/:id", monitorH.Get)
+		protected.PUT("/monitors/:id", monitorH.Update)
+		protected.DELETE("/monitors/:id", monitorH.Delete)
 	}
 	return r
 }

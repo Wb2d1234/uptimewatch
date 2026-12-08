@@ -44,12 +44,18 @@ func run() error {
 	}
 	defer pool.Close()
 
+	// Инициализация репозиториев
 	userRepo := repository.NewUserRepo(pool)
+	monitorRepo := repository.NewMonitorRepo(pool)
+
+	// Инициализация сервисов
 	authSvc := service.NewAuthService(userRepo, cfg.JWTSecret, cfg.JWTTTL)
+	monitorSvc := service.NewMonitorService(monitorRepo)
 
 	srv := &http.Server{
-		Addr:              cfg.HTTPAddr,
-		Handler:           httptransport.NewRouter(cfg, pool, authSvc),
+		Addr: cfg.HTTPAddr,
+		// Передаем monitorSvc в роутер
+		Handler:           httptransport.NewRouter(cfg, pool, authSvc, monitorSvc),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 
