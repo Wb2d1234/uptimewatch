@@ -12,6 +12,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 
+	"github.com/Wb2d1234/uptimewatch/backend/internal/checker"
 	"github.com/Wb2d1234/uptimewatch/backend/internal/config"
 	"github.com/Wb2d1234/uptimewatch/backend/internal/platform/postgres"
 	"github.com/Wb2d1234/uptimewatch/backend/internal/repository"
@@ -44,17 +45,13 @@ func run() error {
 	}
 	defer pool.Close()
 
-	// Инициализация репозиториев
 	userRepo := repository.NewUserRepo(pool)
-	monitorRepo := repository.NewMonitorRepo(pool)
-
-	// Инициализация сервисов
 	authSvc := service.NewAuthService(userRepo, cfg.JWTSecret, cfg.JWTTTL)
+	monitorRepo := repository.NewMonitorRepo(pool)
 	monitorSvc := service.NewMonitorService(monitorRepo)
 
 	srv := &http.Server{
-		Addr: cfg.HTTPAddr,
-		// Передаем monitorSvc в роутер
+		Addr:              cfg.HTTPAddr,
 		Handler:           httptransport.NewRouter(cfg, pool, authSvc, monitorSvc),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
@@ -67,17 +64,36 @@ func run() error {
 		}
 	}()
 
+	var checkerDone chan struct{}
+	if cfg.CheckerWorkers > 0 {
+		chk := checker.New(repository.NewCheckRepo(pool), checker.Config{
+			Workers:       cfg.CheckerWorkers,
+			Batch:         100,
+			Tick:          5 * time.Second,
+			ShutdownGrace: 15 * time.Second,
+		})
+		checkerDone = make(chan struct{})
+		go func() {
+			defer close(checkerDone)
+			chk.Run(ctx)
+		}()
+	}
+
+	var runErr error
 	select {
-	case err := <-errCh:
-		return err
+	case runErr = <-errCh:
 	case <-ctx.Done():
 	}
+	stop()
 
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	if err := srv.Shutdown(shutdownCtx); err != nil {
-		return err
+	if err := srv.Shutdown(shutdownCtx); err != nil && runErr == nil {
+		runErr = err
+	}
+	if checkerDone != nil {
+		<-checkerDone
 	}
 	slog.Info("stopped")
-	return nil
+	return runErr
 }
