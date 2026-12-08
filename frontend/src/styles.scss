@@ -1,1 +1,72 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+  --bg: #f5f6f8;
+  --card: #fff;
+  --text: #1c2330;
+  --muted: #6b7482;
+  --primary: #2563eb;
+  --border: #dde1e7;
+  --up: #16a34a;
+  --down: #dc2626;
+  --pending: #d97706;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+main { max-width: 1000px; margin: 24px auto; padding: 0 16px; }
+
+.nav {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 24px; background: var(--card); border-bottom: 1px solid var(--border);
+  nav { display: flex; gap: 16px; align-items: center; }
+  .brand { font-weight: 700; font-size: 18px; color: var(--text); text-decoration: none; }
+  a.active { font-weight: 600; }
+}
+
+a { color: var(--primary); }
+
+.card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+  padding: 24px; margin-bottom: 16px;
+}
+.narrow { max-width: 480px; margin-left: auto; margin-right: auto; }
+
+.head { display: flex; justify-content: space-between; align-items: center; }
+
+form { display: flex; flex-direction: column; gap: 12px; }
+label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; flex: 1; }
+.check { flex-direction: row; align-items: center; gap: 8px; }
+.row { display: flex; gap: 12px; align-items: flex-end; }
+input[type='text'], input[type='email'], input[type='password'], input[type='url'], input[type='number'] {
+  padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 15px;
+}
+
+.btn {
+  display: inline-block; padding: 8px 16px; border: 0; border-radius: 6px; cursor: pointer;
+  background: var(--primary); color: #fff; text-decoration: none; font-size: 15px;
+  &:disabled { opacity: 0.6; cursor: default; }
+  &.secondary { background: #e5e7eb; color: var(--text); }
+}
+.link { background: none; border: 0; padding: 0; color: var(--primary); cursor: pointer; font-size: inherit; }
+.link.danger { color: var(--down); }
+
+.error { color: var(--down); margin: 0; }
+.field-error { color: var(--down); font-size: 13px; margin: -6px 0 0; }
+.muted { color: var(--muted); font-size: 14px; }
+
+table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 10px; overflow: hidden; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); font-size: 14px; }
+td.url { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+td.actions { display: flex; gap: 12px; }
+
+.badge { padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; color: #fff; }
+.badge.up { background: var(--up); }
+.badge.down { background: var(--down); }
+.badge.pending { background: var(--pending); }
+.badge.paused { background: var(--muted); }
