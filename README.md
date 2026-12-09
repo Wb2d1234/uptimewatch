@@ -1,0 +1,1 @@
+![CI](https://github.com/Wb2d1234/uptimewatch/actions/workflows/ci.yml/badge.svg)
