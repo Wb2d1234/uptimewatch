@@ -45,14 +45,18 @@ func run() error {
 	}
 	defer pool.Close()
 
+	// Инициализация репозиториев
 	userRepo := repository.NewUserRepo(pool)
-	authSvc := service.NewAuthService(userRepo, cfg.JWTSecret, cfg.JWTTTL)
 	monitorRepo := repository.NewMonitorRepo(pool)
+
+	// Инициализация сервисов
+	authSvc := service.NewAuthService(userRepo, cfg.JWTSecret, cfg.JWTTTL)
 	monitorSvc := service.NewMonitorService(monitorRepo)
+	statsSvc := service.NewStatsService(monitorRepo, repository.NewStatsRepo(pool))
 
 	srv := &http.Server{
 		Addr:              cfg.HTTPAddr,
-		Handler:           httptransport.NewRouter(cfg, pool, authSvc, monitorSvc),
+		Handler:           httptransport.NewRouter(cfg, pool, authSvc, monitorSvc, statsSvc),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 
@@ -84,7 +88,7 @@ func run() error {
 	case runErr = <-errCh:
 	case <-ctx.Done():
 	}
-	stop()
+	stop() // останавливает и воркер, если причиной был сбой сервера
 
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
