@@ -13,6 +13,7 @@ import { AuthService } from './core/services/auth.service';
         <a routerLink="/about" routerLinkActive="active">О сервисе</a>
         @if (auth.isLoggedIn()) {
           <a routerLink="/dashboard" routerLinkActive="active">Мониторы</a>
+          <a routerLink="/reports" routerLinkActive="active">Отчёт</a>
           <span class="muted">{{ auth.user()?.email }}</span>
           <button class="link" (click)="auth.logout()">Выйти</button>
         } @else {

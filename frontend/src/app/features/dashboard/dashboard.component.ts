@@ -17,9 +17,11 @@ import { apiError } from '../../core/utils/api-error';
       <h1>Мониторы</h1>
       <a class="btn" routerLink="/monitors/new">+ Добавить</a>
     </div>
+
     @if (error()) {
       <p class="error">{{ error() }}</p>
     }
+
     @if (loading()) {
       <p class="muted">Загрузка...</p>
     } @else if (monitors().length === 0) {
@@ -52,7 +54,9 @@ import { apiError } from '../../core/utils/api-error';
                   <span class="badge down">DOWN</span>
                 }
               </td>
-              <td>{{ m.name }}</td>
+              <!-- ИЗМЕНЕНИЕ ЗДЕСЬ: Сделали название ссылкой на страницу монитора -->
+              <td><a [routerLink]="['/monitors', m.id]">{{ m.name }}</a></td>
+              
               <td class="url">{{ m.url }}</td>
               <td>{{ m.interval_sec }} c</td>
               <td>{{ m.created_at | date: 'dd.MM.yyyy HH:mm' }}</td>
@@ -71,6 +75,7 @@ import { apiError } from '../../core/utils/api-error';
 })
 export class DashboardComponent {
   private api = inject(MonitorsService);
+
   readonly monitors = signal<Monitor[]>([]);
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
@@ -97,18 +102,25 @@ export class DashboardComponent {
   }
 
   toggle(m: Monitor): void {
-    this.api.update(m.id, {
-      name: m.name, url: m.url, interval_sec: m.interval_sec,
-      timeout_sec: m.timeout_sec, expected_status: m.expected_status,
-      is_active: !m.is_active,
-    }).subscribe({
-      next: (updated) => this.monitors.update((l) => l.map((x) => (x.id === updated.id ? updated : x))),
-      error: (err) => this.error.set(apiError(err)),
-    });
+    this.api
+      .update(m.id, {
+        name: m.name,
+        url: m.url,
+        interval_sec: m.interval_sec,
+        timeout_sec: m.timeout_sec,
+        expected_status: m.expected_status,
+        is_active: !m.is_active,
+      })
+      .subscribe({
+        next: (updated) => this.monitors.update((l) => l.map((x) => (x.id === updated.id ? updated : x))),
+        error: (err) => this.error.set(apiError(err)),
+      });
   }
 
   remove(m: Monitor): void {
-    if (!confirm(`Удалить монитор «${m.name}»?`)) return;
+    if (!confirm(`Удалить монитор «${m.name}»?`)) {
+      return;
+    }
     this.api.remove(m.id).subscribe({
       next: () => this.monitors.update((l) => l.filter((x) => x.id !== m.id)),
       error: (err) => this.error.set(apiError(err)),

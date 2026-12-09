@@ -70,3 +70,18 @@ td.actions { display: flex; gap: 12px; }
 .badge.down { background: var(--down); }
 .badge.pending { background: var(--pending); }
 .badge.paused { background: var(--muted); }
+.chart-box { position: relative; height: 280px; }
+
+.tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+.tab {
+  padding: 4px 14px; border: 1px solid var(--border); border-radius: 999px;
+  background: var(--card); cursor: pointer; font-size: 14px;
+  &.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+}
+
+h2 { font-size: 18px; margin: 24px 0 8px; }
+.url-sub { font-size: 12px; }
+
+td.good { color: var(--up); font-weight: 600; }
+td.warn { color: var(--pending); font-weight: 600; }
+td.bad { color: var(--down); font-weight: 600; }
