@@ -13,10 +13,9 @@ services:
       timeout: 3s
       retries: 10
 
-  # одноразовый контейнер для миграций (запускается вручную)
   migrate:
     image: migrate/migrate:v4.17.1
-    profiles: ["tools"]
+    profiles: ["tools", "full"]
     depends_on:
       db:
         condition: service_healthy
@@ -26,6 +25,30 @@ services:
       - "-path=/migrations"
       - "-database=postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}?sslmode=disable"
       - "up"
+
+  backend:
+    profiles: ["full"]
+    build:
+      context: ../backend
+    environment:
+      APP_ENV: development
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}?sslmode=disable
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - "8080:8080"
+
+  frontend:
+    profiles: ["full"]
+    build:
+      context: ../frontend
+    depends_on:
+      - backend
+    ports:
+      - "4200:80"
 
 volumes:
   pgdata:
